@@ -15,11 +15,13 @@ class DebtorController extends Controller
             ->orderBy('id')
             ->paginate(25);
 
-        return view('debtors.index', ['debtors' => $debtors]);
+        return view('debtors.index', compact('debtors'));
     }
 
     public function show(Debtor $debtor): View
     {
-        return view('debtors.show');
+        $debtor->load(['loans' => fn ($query) => $query->orderByDesc('start_date')]);
+
+        return view('debtors.show', compact('debtor'));
     }
 }
