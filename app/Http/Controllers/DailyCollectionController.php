@@ -11,7 +11,6 @@ class DailyCollectionController extends Controller
     {
         $date = $request->date ?? now()->toDateString();
 
-        // Get actual payment history for the selected date
         $payments = Payment::with([
             'paidPaymentSchedules.paymentSchedule.loan.debtor'
         ])
@@ -20,7 +19,6 @@ class DailyCollectionController extends Controller
         ->orderBy('paid_at')
         ->get();
 
-        // One row for every payment transaction
         $collections = $payments->map(function ($payment) {
 
             $allocations = $payment->paidPaymentSchedules
@@ -33,13 +31,12 @@ class DailyCollectionController extends Controller
 
             return [
                 'payment' => $payment,
-                'loan' => $loan,
                 'debtor' => $loan?->debtor,
                 'allocations' => $allocations,
             ];
 
         })->filter(function ($collection) {
-            return $collection['loan'] !== null;
+            return $collection['debtor'] !== null;
         });
 
         return view('daily-collections.index', compact(
